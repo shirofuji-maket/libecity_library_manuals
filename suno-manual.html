@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suno AI 完全マニュアル 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --surface2: #1c1c2e;
+    --accent: #7c5cfc;
+    --accent2: #fc5c8a;
+    --accent3: #5cf0c8;
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+    --border: #2a2a40;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── ノイズテクスチャ背景 ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── ヒーロー ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,92,252,0.25) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(252,92,138,0.15) 0%, transparent 70%);
+    top: 30%;
+    right: 10%;
+    animation: pulse 6s ease-in-out infinite reverse;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(124,92,252,0.2);
+    border: 1px solid rgba(124,92,252,0.5);
+    color: #a98aff;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 14vw, 140px);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, #fff 30%, #a98aff 60%, #fc5c8a 90%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeDown 0.8s 0.2s ease both;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-dim);
+    margin-top: 20px;
+    position: relative;
+    z-index: 1;
+    animation: fadeDown 0.8s 0.4s ease both;
+  }
+
+  .hero-sub span {
+    color: var(--accent3);
+    font-weight: 700;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    animation: fadeDown 1s 1s ease both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollAnim 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollAnim {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── ナビ目次 ── */
+  .toc {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .toc-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .toc a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .toc a:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: rgba(124,92,252,0.1);
+  }
+
+  /* ── セクション共通 ── */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 36px;
+  }
+
+  /* ── 区切り線 ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* ── カード ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+  }
+
+  .card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card p {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  @media (max-width: 640px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ── ステップ ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 24px;
+    position: relative;
+    padding-bottom: 40px;
+  }
+
+  .step:last-child { padding-bottom: 0; }
+
+  .step-num {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .step-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .step-line {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+    margin: 8px 0;
+    min-height: 20px;
+  }
+
+  .step:last-child .step-line { display: none; }
+
+  .step-content {
+    padding-top: 10px;
+  }
+
+  .step-content h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .step-content p {
+    color: var(--text-dim);
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  /* ── コードっぽいボックス ── */
+  .code-box {
+    background: #0f0f1a;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    margin-top: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .code-box::before {
+    content: 'プロンプト例';
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* ── 料金プラン ── */
+  .plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .plan-table th {
+    background: var(--surface2);
+    padding: 14px 20px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    border-bottom: 2px solid var(--border);
+  }
+
+  .plan-table th:not(:first-child) { text-align: center; }
+
+  .plan-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .plan-table td:first-child { color: var(--text); font-weight: 600; }
+  .plan-table td:not(:first-child) { text-align: center; }
+
+  .plan-table tr:hover td { background: rgba(124,92,252,0.05); }
+
+  .check { color: var(--accent3); font-size: 16px; }
+  .cross { color: #ff4466; font-size: 16px; }
+
+  .plan-highlight { color: var(--accent) !important; font-weight: 700; }
+
+  /* ── 注意ボックス ── */
+  .notice {
+    background: rgba(252,92,138,0.07);
+    border: 1px solid rgba(252,92,138,0.3);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-top: 24px;
+  }
+
+  .notice-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .notice p {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .tip {
+    background: rgba(92,240,200,0.07);
+    border: 1px solid rgba(92,240,200,0.3);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-top: 16px;
+  }
+
+  .tip-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent3);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .tip p { color: var(--text-dim); font-size: 14px; line-height: 1.8; }
+
+  /* ── タグ ── */
+  .tag {
+    display: inline-block;
+    background: rgba(124,92,252,0.15);
+    border: 1px solid rgba(124,92,252,0.4);
+    color: #a98aff;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── フッター ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  footer p {
+    color: var(--text-dim);
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── 大きなアイコン ── */
+  .emoji-icon { font-size: 28px; }
+
+  /* ── 横スクロール防止 ── */
+  .overflow-table { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<!-- ヒーロー -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-badge">2026年版 · 完全初心者ガイド</div>
+  <h1>SUNO AI<br>マニュアル</h1>
+  <p class="hero-sub">文字を入力するだけで、<span>オリジナル曲</span>が作れる時代へ</p>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- 目次 -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#what">Sunoとは</a>
+    <a href="#start">始め方</a>
+    <a href="#basic">基本の曲作り</a>
+    <a href="#custom">カスタムモード</a>
+    <a href="#features">便利な機能</a>
+    <a href="#plan">料金プラン</a>
+    <a href="#tips">上手なコツ</a>
+    <a href="#caution">注意事項</a>
+  </div>
+</nav>
+
+<!-- Sunoとは -->
+<section id="what">
+  <div class="section">
+    <div class="section-label">Section 01</div>
+    <h2>SUNO AIとは？</h2>
+    <p style="color:var(--text-dim); font-size:16px; margin-bottom:32px;">
+      Sunoは、アメリカのSuno Inc.が開発したAI音楽生成サービスです。<br>
+      「明るいポップス」「切ないバラード」などと<strong style="color:var(--text)">日本語で入力するだけ</strong>で、メロディ・伴奏・歌声まで全部入りの曲が約30秒〜1分で完成します。<br>
+      楽器が弾けなくても、音楽の知識がゼロでも大丈夫。2026年4月時点で世界200万人以上が有料利用しています。
+    </p>
+    <div class="grid-3">
+      <div class="card">
+        <h3><span class="emoji-icon">🎵</span> 完全自動作曲</h3>
+        <p>歌詞・メロディ・伴奏・ボーカルまで全部AIが生成。専門知識ゼロでOK。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">🇯🇵</span> 日本語対応</h3>
+        <p>日本語の歌詞でも自然なイントネーションで歌ってくれます。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">⚡</span> 爆速生成</h3>
+        <p>入力から完成まで約30秒〜1分。アイデアをすぐ形にできます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- 始め方 -->
+<section id="start">
+  <div class="section">
+    <div class="section-label">Section 02</div>
+    <h2>始め方</h2>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>公式サイトにアクセス</h3>
+          <p>ブラウザで <strong style="color:var(--accent3)">suno.com</strong> を開きます。スマホでも使えますが、最初はPCが操作しやすいです。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>アカウント作成（無料）</h3>
+          <p>「Sign Up」ボタンをクリック。Google・Discord・Microsoft・Appleのアカウントで簡単にログインできます。メールアドレスでの登録も可能です。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>「Create」ボタンを押す</h3>
+          <p>左サイドバーの「Create」または「＋」ボタンから作曲画面へ。無料プランは1日50クレジット（約10曲）分使えます。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>曲のイメージを入力して生成！</h3>
+          <p>テキストボックスに作りたい曲のイメージを入力して「Create」を押すだけ。最初は日本語で気軽に試してみましょう。</p>
+          <div class="code-box">明るくて元気なJ-POP、夏の海辺の風景、女性ボーカル</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- 基本の曲作り -->
+<section id="basic">
+  <div class="section">
+    <div class="section-label">Section 03</div>
+    <h2>基本の曲作り</h2>
+    <p style="color:var(--text-dim); font-size:16px; margin-bottom:32px;">
+      「Song Description」ボックスに作りたい曲のイメージを入力するだけ。<br>以下の要素を組み合わせると、よりイメージに近い曲になります。
+    </p>
+
+    <div class="grid-2" style="margin-bottom:32px;">
+      <div class="card">
+        <h3>🎸 ジャンル・雰囲気</h3>
+        <p>ポップス、ロック、ジャズ、演歌、ボサノバ、EDM など。「切ない」「明るい」「激しい」などの形容詞も有効。</p>
+        <div style="margin-top:14px;">
+          <span class="tag">J-POP</span>
+          <span class="tag">バラード</span>
+          <span class="tag">ロック</span>
+          <span class="tag">EDM</span>
+          <span class="tag">ジャズ</span>
+          <span class="tag">演歌</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎤 ボーカル・楽器</h3>
+        <p>「女性ボーカル」「男性ボーカル」「ピアノ中心」「ギターアレンジ」など具体的に書くと反映されやすい。</p>
+        <div style="margin-top:14px;">
+          <span class="tag">女性ボーカル</span>
+          <span class="tag">男性ボーカル</span>
+          <span class="tag">ピアノ</span>
+          <span class="tag">アコースティック</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-title">💡 プロンプト例</div>
+      <p>
+        <strong style="color:var(--text)">例①：</strong> 秋の夕暮れ、失恋した後の切ない気持ち、アコースティックギター、女性ボーカル、しっとりバラード<br><br>
+        <strong style="color:var(--text)">例②：</strong> 元気が出るモーニングソング、アップテンポ、明るいポップス、日本語歌詞<br><br>
+        <strong style="color:var(--text)">例③：</strong> ゆったりしたカフェBGM、インストゥルメンタル、ジャズ風、ピアノとベース
+      </p>
+    </div>
+
+    <div class="notice" style="margin-top:24px;">
+      <div class="notice-title">⚠️ 生成結果について</div>
+      <p>1回の生成で2パターン作られます。気に入らない場合は「Retry」で別バージョンを作れます。毎回少し違う曲が生成されるので、何度か試してみましょう。</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- カスタムモード -->
+<section id="custom">
+  <div class="section">
+    <div class="section-label">Section 04</div>
+    <h2>カスタムモード</h2>
+    <p style="color:var(--text-dim); font-size:16px; margin-bottom:32px;">
+      「Custom」ボタンをオンにすると、自分で歌詞やスタイルを細かく指定できます。
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📝 歌詞を自分で書く</h3>
+        <p>「Lyrics」欄に日本語の歌詞を入力すると、その歌詞で歌ってくれます。思い出のフレーズや伝えたい言葉を歌にできます。</p>
+        <div class="code-box" style="margin-top:16px; font-size:12px; color: var(--text);">
+          [Verse]<br>
+          朝の光が差し込んで<br>
+          今日も始まる新しい一日<br><br>
+          [Chorus]<br>
+          さあ行こう 前を向いて<br>
+          夢に向かって走り出そう
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎼 スタイルを指定する</h3>
+        <p>「Style of Music」欄にジャンルや雰囲気を英語または日本語で入力します。楽器編成や曲調をより細かくコントロールできます。</p>
+        <div class="tip" style="margin-top:16px;">
+          <div class="tip-title">セクションタグ</div>
+          <p>歌詞の中に <span style="color:var(--accent3); font-family:'Space Mono', monospace;">[Verse]</span>（Aメロ）、<span style="color:var(--accent3); font-family:'Space Mono', monospace;">[Chorus]</span>（サビ）、<span style="color:var(--accent3); font-family:'Space Mono', monospace;">[Bridge]</span>（Bメロ）などのタグを入れると、曲の構成を指定できます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- 便利な機能 -->
+<section id="features">
+  <div class="section">
+    <div class="section-label">Section 05</div>
+    <h2>便利な機能</h2>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3><span class="emoji-icon">🔊</span> ダウンロード</h3>
+        <p>生成した曲は「…」メニューからMP3でダウンロードできます（無料プランは低音質）。SNSのBGMや動画に使えます。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">✂️</span> 曲を延長する</h3>
+        <p>「Extend」機能で生成した曲の続きを作れます。イントロだけ作って、そこから全体を展開させることも可能。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">🔄</span> リミックス</h3>
+        <p>気に入った曲をベースに、違うアレンジや歌詞に変えた派生バージョンを作れます。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">🎙️</span> Voices機能（v5.5〜）</h3>
+        <p>自分の歌声を録音してAIに学習させると、自分の声に似た歌声で歌わせられます。Pro以上のプランで利用可能。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">❤️</span> My Taste（v5.5〜）</h3>
+        <p>好みの音楽をAIが学習し、自分の趣味に合った曲を提案してくれるようになります。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji-icon">🌐</span> 公開・共有</h3>
+        <p>生成した曲はSunoのプラットフォーム上で公開・共有できます。URLをSNSに貼るだけで他の人に聴かせられます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- 料金プラン -->
+<section id="plan">
+  <div class="section">
+    <div class="section-label">Section 06</div>
+    <h2>料金プラン</h2>
+    <p style="color:var(--text-dim); font-size:15px; margin-bottom:28px;">まずは無料プランで試してみましょう。本格的に使いたくなったら有料プランを検討を。</p>
+
+    <div class="overflow-table">
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>無料（Free）</th>
+            <th>Pro</th>
+            <th>Premier</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>月額料金</td>
+            <td>無料</td>
+            <td class="plan-highlight">約$8〜10</td>
+            <td>約$30（約4,500円）</td>
+          </tr>
+          <tr>
+            <td>クレジット/月</td>
+            <td>50/日（リセット）</td>
+            <td class="plan-highlight">2,500</td>
+            <td>10,000</td>
+          </tr>
+          <tr>
+            <td>生成曲数の目安</td>
+            <td>約10曲/日</td>
+            <td class="plan-highlight">約500曲/月</td>
+            <td>約2,000曲/月</td>
+          </tr>
+          <tr>
+            <td>商用利用</td>
+            <td><span class="cross">✕</span></td>
+            <td class="plan-highlight"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>同時生成数</td>
+            <td>最大4曲</td>
+            <td class="plan-highlight">最大10曲</td>
+            <td>最大10曲</td>
+          </tr>
+          <tr>
+            <td>Voices機能</td>
+            <td><span class="cross">✕</span></td>
+            <td class="plan-highlight"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>高音質ダウンロード</td>
+            <td><span class="cross">✕</span></td>
+            <td class="plan-highlight"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip" style="margin-top:24px;">
+      <div class="tip-title">💡 どのプランがおすすめ？</div>
+      <p>
+        <strong style="color:var(--text)">趣味で試したい→ 無料プランで十分！</strong> 1日約10曲作れます。<br>
+        <strong style="color:var(--text)">SNSや動画のBGMに使いたい→ Proプラン</strong>が商用利用できてコスパ◎<br>
+        <strong style="color:var(--text)">大量に作りたい・プロとして使いたい→ Premierプラン</strong>
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- 上手なコツ -->
+<section id="tips">
+  <div class="section">
+    <div class="section-label">Section 07</div>
+    <h2>上手なコツ</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">★</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>具体的なシーンや感情を書く</h3>
+          <p>「ポップス」より「夏祭りの夜、屋台の光、懐かしくて少し切ない気持ち」のほうが独特の曲になります。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">★</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>何度も試す</h3>
+          <p>同じプロンプトでも毎回違う曲が生成されます。気に入らなければ「Retry」を押してどんどん試しましょう。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">★</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>Extendで曲を育てる</h3>
+          <p>短い曲が気に入ったら「Extend」で続きを追加。少しずつ理想の1曲に仕上げていけます。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">
+          <div class="step-circle">★</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <h3>Instrumental（インスト）モードを使う</h3>
+          <p>歌なしのBGMを作りたいときは「Instrumental」をオンに。動画や作業用BGMにぴったりです。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- 注意事項 -->
+<section id="caution">
+  <div class="section">
+    <div class="section-label">Section 08</div>
+    <h2>注意事項</h2>
+
+    <div class="grid-2">
+      <div class="notice">
+        <div class="notice-title">🚫 無料プランは商用利用不可</div>
+        <p>無料プランで作った曲は個人の趣味の範囲のみ。SNS広告・YouTubeの収益化・お店のBGMなどへの商用利用にはProプラン以上が必要です。</p>
+      </div>
+      <div class="notice">
+        <div class="notice-title">⚖️ 著作権の問題</div>
+        <p>生成した曲の学習データをめぐり、一部レコード会社との訴訟が続いています（2026年4月時点）。商用利用の際は最新の利用規約を必ず確認しましょう。</p>
+      </div>
+      <div class="notice">
+        <div class="notice-title">🎛️ 細かい調整は限界あり</div>
+        <p>AIが自動生成するため、特定の楽器の音量調整や音程の細かい修正はできません。本格的な音楽編集はPremierプランの「Suno Studio」が必要です。</p>
+      </div>
+      <div class="notice">
+        <div class="notice-title">📝 プライバシー</div>
+        <p>入力したプロンプトや生成された曲はSunoのAI学習に使われることがあります。個人情報や機密情報は入力しないようにしましょう。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer>
+  <p>© 2026 Suno AI マニュアル — 情報は2026年5月時点のものです。最新情報は <span style="color:var(--accent3)">suno.com</span> でご確認ください。</p>
+</footer>
+
+</body>
+</html>
